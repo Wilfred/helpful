@@ -2270,6 +2270,11 @@ state of the current symbol."
        "\n\n"
        (helpful--format-obsolete-info helpful--sym helpful--callable-p)))
 
+    (when (helpful--interactive-only-info helpful--sym)
+      (insert
+       "\n\n"
+       (helpful--format-interactive-only-info helpful--sym)))
+
     (when (and helpful--callable-p
                (not (helpful--kbd-macro-p helpful--sym)))
       (helpful--insert-section-break)
@@ -2636,6 +2641,29 @@ For example, \"(some-func FOO &optional BAR)\"."
               (cond ((stringp use) (concat "; " use))
                     (use (format "; use `%s' instead." use))
                     (t ".")))))))
+
+(defun helpful--interactive-only-info (sym)
+  "If SYM has the `interactive-only' property, return its value.
+Return nil otherwise."
+  (when (symbolp sym)
+    (get sym 'interactive-only)))
+
+(defun helpful--format-interactive-only-info (sym)
+  "Format a note about SYM being interactive-only."
+  (let ((alternative (helpful--interactive-only-info sym)))
+    (helpful--format-docstring
+     (s-word-wrap
+      70
+      (cond
+       ((and (symbolp alternative) (not (eq alternative t)))
+        (format
+         "This command is for interactive use only; in Lisp code use `%s' instead."
+         alternative))
+       ((stringp alternative)
+        (format "This command is for interactive use only; %s"
+                alternative))
+       (t
+        "This command is for interactive use only."))))))
 
 (defun helpful--docstring (sym callable-p)
   "Get the docstring for SYM.
