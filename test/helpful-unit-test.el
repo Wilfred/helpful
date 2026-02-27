@@ -1117,3 +1117,25 @@ that has advice attached before it is loadedl."
 (ert-deftest helpful--tree-any-p ()
   (should (helpful--tree-any-p (lambda (x) (eq x 1)) '((((1))))))
   (should (helpful--tree-any-p (lambda (x) (eq x 1)) (cons 2 1))))
+
+;; Safe indirect function tests
+
+(ert-deftest helpful--safe-indirect-function-normal ()
+  "Resolves a normal function."
+  (should (helpful--safe-indirect-function 'car)))
+
+(ert-deftest helpful--safe-indirect-function-alias ()
+  "Resolves a function alias."
+  (defalias 'helpful-test--alias-target (lambda () nil))
+  (defalias 'helpful-test--alias-source 'helpful-test--alias-target)
+  (should (helpful--safe-indirect-function 'helpful-test--alias-source)))
+
+(ert-deftest helpful--safe-indirect-function-void ()
+  "Returns nil for a void function without hanging."
+  (should-not (helpful--safe-indirect-function 'helpful-test--nonexistent-sym)))
+
+(ert-deftest helpful--safe-indirect-function-cyclic ()
+  "Returns nil for cyclic alias chain without hanging."
+  (fset 'helpful-test--cyc-a 'helpful-test--cyc-b)
+  (fset 'helpful-test--cyc-b 'helpful-test--cyc-a)
+  (should-not (helpful--safe-indirect-function 'helpful-test--cyc-a)))
