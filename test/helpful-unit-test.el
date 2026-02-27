@@ -23,6 +23,24 @@
   (declare (obsolete helpful "1.2.3"))
   nil)
 
+(defun helpful-test-interactive-only-sym ()
+  "A test command that is interactive-only with a symbol alternative."
+  (interactive)
+  nil)
+(put 'helpful-test-interactive-only-sym 'interactive-only 'helpful-test-fun-obsolete)
+
+(defun helpful-test-interactive-only-t ()
+  "A test command that is interactive-only with t."
+  (interactive)
+  nil)
+(put 'helpful-test-interactive-only-t 'interactive-only t)
+
+(defun helpful-test-interactive-only-str ()
+  "A test command that is interactive-only with a string."
+  (interactive)
+  nil)
+(put 'helpful-test-interactive-only-str 'interactive-only "use something else in Lisp code.")
+
 (defun test-foo ()
   "Docstring here."
   nil)
@@ -613,6 +631,29 @@ associated a lambda with a keybinding."
          (info (helpful--format-obsolete-info fun t)))
     (should
      (equal info "This function is obsolete since 1.2.3; use helpful instead."))))
+
+(ert-deftest helpful--interactive-only-symbol ()
+  "Test display of interactive-only with symbol alternative."
+  (let ((info (helpful--format-interactive-only-info
+               'helpful-test-interactive-only-sym)))
+    (should
+     (equal info
+            "This command is for interactive use only; in Lisp code use\nhelpful-test-fun-obsolete instead."))))
+
+(ert-deftest helpful--interactive-only-t ()
+  "Test display of interactive-only with t."
+  (let ((info (helpful--format-interactive-only-info
+               'helpful-test-interactive-only-t)))
+    (should
+     (equal info "This command is for interactive use only."))))
+
+(ert-deftest helpful--interactive-only-string ()
+  "Test display of interactive-only with string."
+  (let ((info (helpful--format-interactive-only-info
+               'helpful-test-interactive-only-str)))
+    (should
+     (equal info
+            "This command is for interactive use only; use something else in Lisp\ncode."))))
 
 (ert-deftest helpful--keymap-keys--sparse ()
   (let* ((parent-keymap (make-sparse-keymap))
