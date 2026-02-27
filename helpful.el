@@ -1081,6 +1081,20 @@ unescaping too."
              ((s-contains-p "\\[" contents)
               (delete-region start-pos end-pos)
               (insert (helpful--format-commands contents keymap)))
+             ;; Implicit Info node references like `(elisp)Foo Bar'.
+             ;; These appear in docstrings and should be rendered as
+             ;; clickable links, matching describe-function behavior.
+             ((string-match
+               (rx string-start
+                   "(" (group (one-or-more (not (any ")")))) ")"
+                   (group (one-or-more anything))
+                   string-end)
+               contents)
+              (delete-region start-pos end-pos)
+              (insert (helpful--button
+                       contents
+                       'helpful-info-button
+                       'info-node contents)))
              ;; Highlight a normal `foo', extracting the surrounding
              ;; text so we can detect e.g. "function `foo'".
              (t

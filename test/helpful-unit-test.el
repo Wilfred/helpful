@@ -114,6 +114,21 @@ bar")
 
 bar")))
 
+(ert-deftest helpful--docstring-info-node ()
+  "Implicit Info node references should become buttons."
+  ;; A backtick-quoted Info node reference like `(elisp)Foo Bar'
+  ;; should be rendered as a clickable button.
+  (let* ((formatted (helpful--format-docstring "`(elisp)Foo Bar'")))
+    (should (equal formatted "(elisp)Foo Bar"))
+    (should (get-text-property 0 'button formatted)))
+  ;; A reference with a different manual should also work.
+  (let* ((formatted (helpful--format-docstring "`(cl)Loop Facility'")))
+    (should (equal formatted "(cl)Loop Facility"))
+    (should (get-text-property 0 'button formatted)))
+  ;; Regular symbol references should not be affected.
+  (let* ((formatted (helpful--format-docstring "`message'")))
+    (should (equal formatted "message"))))
+
 (ert-deftest helpful--docstring-advice ()
   "Get the docstring on advised functions."
   (should
